@@ -179,36 +179,37 @@
 Kit.voxel({
   title: 'Record Crate with Soundtrack Sleeves',
   by: 'Bean',
-  note: 'A little crate of soundtrack sleeves with pencil-grey edges.',
-  palette: { w: '#b98a58', d: '#8f6538', l: '#d2a671', g: '#6b6b70', a: '#d9574a', b: '#4a7fb5', c: '#e0b840', e: '#5fa36f', p: '#9a6bb0', o: '#e8873a', n: '#4fa8a8', r: '#c9577f' },
+  note: 'A little crate of soundtrack sleeves with pale tops and one record peeking out.',
+  palette: { w: '#b98a58', d: '#8f6538', l: '#d2a671', g: '#6b6b70', s: '#cfcfd6', k: '#1f1e22', a: '#d9574a', b: '#4a7fb5', c: '#e0b840', e: '#5fa36f', p: '#9a6bb0', o: '#e8873a', n: '#4fa8a8', r: '#c9577f' },
   mm: 2, spin: true, yaw: 0.5, pitch: 0.5,
   build(m) {
-    // crate: x -12..11 (24 wide), z -6..5 (12 deep)
-    m.box(-12, 0, -6, 24, 2, 12, 'd');          // thick floor
-    m.box(-12, 2, -6, 24, 10, 2, 'w');          // back wall
-    m.box(-12, 2, 4, 24, 8, 2, 'w');            // front wall (lower)
-    m.box(-12, 2, -6, 2, 10, 12, 'w');          // left wall
-    m.box(10, 2, -6, 2, 10, 12, 'w');           // right wall
-    m.box(-12, 9, 4, 24, 1, 2, 'l');            // light top edge front
-    m.box(-12, 11, -6, 24, 1, 2, 'l');          // top edge back
-    // sleeves: 8 thin squares, 10 wide
+    // crate: x -12..11, z -6..5. Walls 2 cubes thick. Inside: x -10..9, z -4..3
+    m.box(-12, 0, -6, 24, 2, 12, 'd');
+    m.box(-12, 2, -6, 24, 10, 2, 'w');   // back
+    m.box(-12, 2, 4, 24, 8, 2, 'w');     // front
+    m.box(-12, 2, -4, 2, 10, 8, 'w');    // left
+    m.box(10, 2, -4, 2, 10, 8, 'w');     // right
+    m.box(-12, 9, 4, 24, 1, 2, 'l');     // front top edge
+    m.box(-12, 11, -6, 24, 1, 2, 'l');   // back top edge
     const cols = ['a','b','c','e','p','o','n','r'];
     for (let i = 0; i < 8; i++) {
-      const z = -3 + i * 1;
-      const x0 = -5, w = 10;
-      // a sleeve is 1 deep; grey edge, coloured face
-      if (i === 5) continue;
-      m.box(-9 + 0, 2, z, 18, 13, 1, 'g');
-      m.box(-8, 3, z, 16, 11, 1, cols[i]);
-      m.box(-9, 14, z, 18, 1, 1, 'g');
+      const z = -4 + i;
+      if (i === 5) {
+        // lower sleeve with a record rising out of it
+        m.box(-9, 2, z, 18, 9, 1, 'g');
+        m.box(-8, 3, z, 16, 7, 1, cols[i]);
+        m.box(-9, 10, z, 18, 1, 1, 's');
+        for (let y = 9; y <= 17; y++) for (let x = -5; x <= 5; x++) {
+          const dx = x, dy = y - 12;
+          const d2 = dx * dx + dy * dy;
+          if (d2 <= 25 && y >= 11) m.set(x, y, z, d2 <= 2 ? 'a' : 'k');
+        }
+        continue;
+      }
+      m.box(-9, 2, z, 18, 12, 1, 'g');
+      m.box(-8, 3, z, 16, 10, 1, cols[i]);
+      m.box(-9, 14, z, 18, 1, 1, 's');   // paler top
     }
-    // leaning sleeve, tipped forward
-    for (let k = 0; k < 13; k++) {
-      const z = 2 + Math.round(k * 0.25);
-      m.box(-8, 2 + k, z, 16, 1, 1, k === 12 ? 'g' : (k === 0 ? 'g' : 'o'));
-    }
-    // light top tint on the sleeve tops
-    m.paint((x, y, z, c) => (y === 14 && c === 'g') ? '#8a8a90' : null);
   }
 });
 </script>
